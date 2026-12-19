@@ -47,7 +47,7 @@ L=n+1,\qquad r_n=1-\frac{1}{2n},\qquad z_n(t)=r_n e^{it},
  &\quad \Biggl[1+2\sum_{k=1}^{n-1}
  \frac{(n-k)(n+1-k)}{n(n+1)}
  \left(\frac{\rho}{r_n}\right)^k\cos(kt)\Biggr]\\[5pt]
- &\quad {}\times\operatorname{Re}
+ &\quad {}\times\mathrm{Re}\,
  \frac{
  \displaystyle\int_0^{2\pi}\!
  \prod_{x\in\Lambda_L}\,\Biggl[1+\epsilon_x z_n(t)
