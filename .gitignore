@@ -1,0 +1,11 @@
+/.lake/
+*.olean
+*.ilean
+*.trace
+*.tex
+*.sty
+*.cls
+*.bib
+*.aux
+*.log
+*.synctex.gz

@@ -1,0 +1,365 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-3}"
+lake env lean --version
+sha256sum verify lakefile.toml lean-toolchain lake-manifest.json Hypercubic.lean Hypercubic/*.lean
+# lakefile.toml passes --trust=0 and -DwarningAsError=true to each project module.
+lake build
+if grep -En 'sorry|admit|unsafe|partial|native_decide|axiom|constant|macro|elab|implemented_by|extern' Hypercubic.lean Hypercubic/*.lean; then
+  echo "Inspect the source matches above." >&2
+  exit 1
+else
+  test "$?" = 1
+  echo "No flagged terms in the Lean sources."
+fi
+audit="$(mktemp .lake/audit.XXXXXX)"
+trap 'rm -f "$audit"' EXIT
+lake env lean --trust=0 -DwarningAsError=true --stdin <<'LEAN' | tee "$audit"
+import Hypercubic
+#print Hypercubic.Site
+#print Hypercubic.Config
+#print Hypercubic.step
+#print Hypercubic.sign
+#print Hypercubic.spinSum
+#print Hypercubic.fieldSpinSum
+#print Hypercubic.periodicPressure
+#print Hypercubic.fieldPeriodicPressure
+#print Hypercubic.edge
+#print Hypercubic.rank
+#print Hypercubic.freq
+#print Hypercubic.wave
+#print Hypercubic.channel
+#print Hypercubic.fieldProduct
+#print Hypercubic.displayedCoefficient
+#print Hypercubic.fieldActivity
+#print Hypercubic.radius
+#print Hypercubic.kernel
+#print Hypercubic.fieldKernel
+#print Hypercubic.innerAngle
+#print Hypercubic.ratio
+#print Hypercubic.coefficient
+#print Hypercubic.fieldCoefficient
+#print Hypercubic.pressure
+#print Hypercubic.fieldPressure
+#print Hypercubic.approxPressure
+#print Hypercubic.fieldApprox
+#print Hypercubic.term
+#print Hypercubic.fieldTerm
+#print Hypercubic.w
+#print Hypercubic.tail
+#print Hypercubic.refinedTail
+#print Hypercubic.Words.mark
+#print Hypercubic.Words.before
+#print Hypercubic.Words.adjacent
+#print Hypercubic.Words.update
+#print Hypercubic.Words.paths
+#print Hypercubic.Words.twice
+#print Hypercubic.Words.population
+#print Hypercubic.wordCoefficient
+#print Hypercubic.Words.reflected
+#check Hypercubic.refined_tail_sum
+#check Hypercubic.refined_majorant
+#check Hypercubic.refined_term
+#check Hypercubic.field_truncation_refined
+#check Hypercubic.field_polynomial_degree
+#check Hypercubic.refined_coefficient_bounds
+#check Hypercubic.refined_zero_bounds
+#check Hypercubic.field_denominator
+#check Hypercubic.First.first_two_moments
+#check Hypercubic.free_limit
+#check Hypercubic.pressure_formula
+#check Hypercubic.angular_sign
+#check Hypercubic.field_pressure_formula
+#check Hypercubic.fieldCoefficient_zero
+#check Hypercubic.fieldPressure_zero
+#check Hypercubic.field_angular_sign
+#check Hypercubic.refined_truncation
+#check Hypercubic.refined_field_torus
+#check Hypercubic.refined_torus
+#check Hypercubic.edge_injective
+#check Hypercubic.bond_count
+#check Hypercubic.two_aligned
+#check Hypercubic.cold_partition
+#check Hypercubic.spinSum_zero
+#check Hypercubic.pressure_zero
+#check Hypercubic.cold_spin_limit
+#check Hypercubic.cold_pressure_limit
+#check Hypercubic.local_moments
+#check Hypercubic.long_partition
+#check Hypercubic.long_pressure_limit
+#check Hypercubic.uniform_all_dimensions
+#check Hypercubic.fieldSpinSum_integral
+#check Hypercubic.fieldSpinSum_eq_grid
+#check Hypercubic.fieldSpinSum_zero
+#check Hypercubic.spinSum_integral
+#check Hypercubic.spinSum_eq_grid
+#check Hypercubic.coefficient_polynomial
+#check Hypercubic.field_eq_words
+#check Hypercubic.coefficient_eq_words
+#check Hypercubic.elementary_field_limit
+#check Hypercubic.elementary_limit
+#check Hypercubic.field_exact_degree
+#check Hypercubic.exact_degree
+#check Hypercubic.Words.row_eq_population
+#check Hypercubic.elementary_partition
+#check Hypercubic.elementary_partition_zero
+#check Hypercubic.elementary_series
+#check Hypercubic.Words.paths_mark_pos
+#check Hypercubic.Words.moment_paths
+#print axioms Hypercubic.refined_tail_sum
+#print axioms Hypercubic.refined_majorant
+#print axioms Hypercubic.refined_term
+#print axioms Hypercubic.field_truncation_refined
+#print axioms Hypercubic.field_log_refined
+#print axioms Hypercubic.rank_succ
+#print axioms Hypercubic.rank_injective
+#print axioms Hypercubic.rank_lt
+#print axioms Hypercubic.freq_lt
+#print axioms Hypercubic.freq_injective
+#print axioms Hypercubic.inner_eq
+#print axioms Hypercubic.ratio_eq
+#print axioms Hypercubic.w_pos
+#print axioms Hypercubic.tendsto_tail
+#print axioms Hypercubic.w_tail
+#print axioms Hypercubic.cesaro
+#print axioms Hypercubic.phi_ne
+#print axioms Hypercubic.dominated_term
+#print axioms Hypercubic.w_sum
+#print axioms Hypercubic.endpoint
+#print axioms Hypercubic.eval_Q
+#print axioms Hypercubic.degree_Q
+#print axioms Hypercubic.eval_deriv_Q
+#print axioms Hypercubic.marked_deriv
+#print axioms Hypercubic.mag_deriv
+#print axioms Hypercubic.field_polynomial_degree
+#print axioms Hypercubic.refined_coefficient_bounds
+#print axioms Hypercubic.refined_zero_bounds
+#print axioms Hypercubic.field_marked
+#print axioms Hypercubic.field_plain
+#print axioms Hypercubic.fieldCoefficient_display
+#print axioms Hypercubic.field_inner_integrable
+#print axioms Hypercubic.field_denominator
+#print axioms Hypercubic.field_integrable
+#print axioms Hypercubic.fieldOuter_integrable
+#print axioms Hypercubic.fieldOuter_eq
+#print axioms Hypercubic.fieldActivity_pos
+#print axioms Hypercubic.fieldActivity_le
+#print axioms Hypercubic.coupling_le_one
+#print axioms Hypercubic.field_log_series
+#print axioms Hypercubic.fieldCoefficient_eq
+#print axioms Hypercubic.fieldCoefficient_bound
+#print axioms Hypercubic.fieldTerm_bound
+#print axioms Hypercubic.fieldSummable
+#print axioms Hypercubic.field_truncation
+#print axioms Hypercubic.field_stabilized
+#print axioms Hypercubic.field_log_truncation
+#print axioms Hypercubic.field_uniform_absolute
+#print axioms Hypercubic.field_uniform_series
+#print axioms Hypercubic.FilterProof.B_bound_refined
+#print axioms Hypercubic.FilterProof.B_bound
+#print axioms Hypercubic.filter_eval
+#print axioms Hypercubic.FilterProof.gram_continuous
+#print axioms Hypercubic.FilterProof.gram_nonneg
+#print axioms Hypercubic.FilterProof.gram_triangle
+#print axioms Hypercubic.FilterProof.gram_size
+#print axioms Hypercubic.FilterProof.gram_weighted
+#print axioms Hypercubic.FilterProof.gram_poisson
+#print axioms Hypercubic.FilterProof.triangle_bound_damped
+#print axioms Hypercubic.FilterProof.triangle_bound
+#print axioms Hypercubic.FilterProof.norm_unitPt
+#print axioms Hypercubic.FilterProof.norm_radialPt
+#print axioms Hypercubic.FilterProof.unitPt_pow_re
+#print axioms Hypercubic.FilterProof.mode_continuous
+#print axioms Hypercubic.FilterProof.mean_one
+#print axioms Hypercubic.FilterProof.mean_mul
+#print axioms Hypercubic.FilterProof.mean_add
+#print axioms Hypercubic.FilterProof.mean_sum
+#print axioms Hypercubic.FilterProof.mean_mono
+#print axioms Hypercubic.FilterProof.mean_nonneg
+#print axioms Hypercubic.FilterProof.mean_mode
+#print axioms Hypercubic.FilterProof.mean_product
+#print axioms Hypercubic.FilterProof.radial_series
+#print axioms Hypercubic.FilterProof.radial_continuous
+#print axioms Hypercubic.FilterProof.tested_series
+#print axioms Hypercubic.FilterProof.mean_radial
+#print axioms Hypercubic.FilterProof.mean_mode_radial
+#print axioms Hypercubic.FilterProof.mean_polynomial
+#print axioms Hypercubic.FilterProof.outer_eq
+#print axioms Hypercubic.FilterProof.cayley_expansion
+#print axioms Hypercubic.FilterProof.cayley_radial
+#print axioms Hypercubic.FilterProof.poisson_reproduce
+#print axioms Hypercubic.has_spectrum
+#print axioms Hypercubic.has_moments
+#print axioms Hypercubic.angular_eq
+#print axioms Hypercubic.denominator
+#print axioms Hypercubic.damped_bound_refined
+#print axioms Hypercubic.damped_bound
+#print axioms Hypercubic.First.first_two_moments
+#print axioms Hypercubic.wrapping_count
+#print axioms Hypercubic.free_periodic_bound
+#print axioms Hypercubic.free_limit
+#print axioms Hypercubic.pressure_formula
+#print axioms Hypercubic.two_angle_limit
+#print axioms Hypercubic.polynomial_degree
+#print axioms Hypercubic.angular_sign
+#print axioms Hypercubic.uniform_absolute
+#print axioms Hypercubic.fieldPeriodic_eq
+#print axioms Hypercubic.field_torus_truncation
+#print axioms Hypercubic.field_torus_error
+#print axioms Hypercubic.field_pressure_limit
+#print axioms Hypercubic.field_display_limit
+#print axioms Hypercubic.field_pressure_formula
+#print axioms Hypercubic.fieldCoefficient_zero
+#print axioms Hypercubic.fieldPressure_zero
+#print axioms Hypercubic.displayed_zero_limit
+#print axioms Hypercubic.field_angular_sign
+#print axioms Hypercubic.field_pressure_bounds
+#print axioms Hypercubic.refined_truncation
+#print axioms Hypercubic.refined_field_torus
+#print axioms Hypercubic.refined_torus
+#print axioms Hypercubic.no_loop
+#print axioms Hypercubic.edge_injective
+#print axioms Hypercubic.bond_count
+#print axioms Hypercubic.step_invariant
+#print axioms Hypercubic.two_aligned
+#print axioms Hypercubic.aligned_weight
+#print axioms Hypercubic.unaligned_weight_zero
+#print axioms Hypercubic.cold_partition
+#print axioms Hypercubic.spinSum_zero
+#print axioms Hypercubic.grid_sum_fugacity
+#print axioms Hypercubic.grid_sum
+#print axioms Hypercubic.FilterProof.fieldKernel_nonneg
+#print axioms Hypercubic.kernel_nonneg
+#print axioms Hypercubic.pressure_zero
+#print axioms Hypercubic.q_tendsto_zero
+#print axioms Hypercubic.cold_spin_limit
+#print axioms Hypercubic.encode_injective
+#print axioms Hypercubic.partition_bounds
+#print axioms Hypercubic.log_partition_bounds
+#print axioms Hypercubic.log_two_per_spin
+#print axioms Hypercubic.pressure_bounds
+#print axioms Hypercubic.cold_pressure_limit
+#print axioms Hypercubic.Locality.order_delta
+#print axioms Hypercubic.Locality.expect_origin
+#print axioms Hypercubic.Locality.order_mag
+#print axioms Hypercubic.local_moments
+#print axioms Hypercubic.Locality.Fits.mono
+#print axioms Hypercubic.Locality.Fits.inj
+#print axioms Hypercubic.Locality.Fits.enlarge
+#print axioms Hypercubic.Locality.flip_inv
+#print axioms Hypercubic.Locality.Supported.next_test
+#print axioms Hypercubic.Locality.Supported.lift_flip
+#print axioms Hypercubic.Locality.flip_weight
+#print axioms Hypercubic.Locality.flip_mono
+#print axioms Hypercubic.Locality.project_add
+#print axioms Hypercubic.Locality.project_sub
+#print axioms Hypercubic.Locality.expect_flip
+#print axioms Hypercubic.long_partition
+#print axioms Hypercubic.long_pressure_limit
+#print axioms Hypercubic.uniform_all_dimensions
+#print axioms Hypercubic.Spectrum.expansion
+#print axioms Hypercubic.Spectrum.nonneg
+#print axioms Hypercubic.Spectrum.logarithm
+#print axioms Hypercubic.fieldSpinSum_eq
+#print axioms Hypercubic.fieldSpinSum_even
+#print axioms Hypercubic.fieldProduct_eq
+#print axioms Hypercubic.fieldProduct_integrable
+#print axioms Hypercubic.fieldSpinSum_integral
+#print axioms Hypercubic.fieldSpinSum_eq_grid
+#print axioms Hypercubic.fieldSpinSum_abs
+#print axioms Hypercubic.fieldSpinSum_pos
+#print axioms Hypercubic.fieldSpinSum_zero
+#print axioms Hypercubic.fieldProduct_zero
+#print axioms Hypercubic.spinSum_integral
+#print axioms Hypercubic.spinSum_eq_grid
+#print axioms Hypercubic.integral_exists
+#print axioms Hypercubic.card_site
+#print axioms Hypercubic.mono_eq_pow
+#print axioms Hypercubic.phi_real
+#print axioms Hypercubic.phi_zero
+#print axioms Hypercubic.weight_nonneg
+#print axioms Hypercubic.partition_pos
+#print axioms Hypercubic.norm_phi_one
+#print axioms Hypercubic.mag_real_le
+#print axioms Hypercubic.spinSum_eq
+#print axioms Hypercubic.periodic_eq
+#print axioms Hypercubic.coefficient_polynomial
+#print axioms Hypercubic.Coefficient.full_series
+#print axioms Hypercubic.Coefficient.series_unique
+#print axioms Hypercubic.Coefficient.full_polynomial
+#print axioms Hypercubic.q_le
+#print axioms Hypercubic.coefficient_bound
+#print axioms Hypercubic.term_bound
+#print axioms Hypercubic.series_summable
+#print axioms Hypercubic.truncation
+#print axioms Hypercubic.stabilized
+#print axioms Hypercubic.torus_truncation
+#print axioms Hypercubic.torus_error
+#print axioms Hypercubic.uniform_series
+#print axioms Hypercubic.pressure_limit
+#print axioms Hypercubic.spectrum_of_polynomial
+#print axioms Hypercubic.Spectrum.moments_le
+#print axioms Hypercubic.Spectrum.lt
+#print axioms Hypercubic.Words.test_mark
+#print axioms Hypercubic.Words.test_before
+#print axioms Hypercubic.Words.telescope
+#print axioms Hypercubic.Words.test_flip_before
+#print axioms Hypercubic.Words.test_adjacent
+#print axioms Hypercubic.Words.test_update
+#print axioms Hypercubic.Words.test_update_zero
+#print axioms Hypercubic.Words.factor_pair
+#print axioms Hypercubic.Words.flip_identity
+#print axioms Hypercubic.field_eq_words
+#print axioms Hypercubic.coefficient_eq_words
+#print axioms Hypercubic.elementary_field_limit
+#print axioms Hypercubic.elementary_limit
+#print axioms Hypercubic.Words.reflected_eval
+#print axioms Hypercubic.Words.reflected_zero
+#print axioms Hypercubic.Words.reflect_eq
+#print axioms Hypercubic.field_exact_degree
+#print axioms Hypercubic.exact_degree
+#print axioms Hypercubic.Words.row_recurrence
+#print axioms Hypercubic.Words.row_zero
+#print axioms Hypercubic.Words.row_eq_population
+#print axioms Hypercubic.Words.partition_by_population
+#print axioms Hypercubic.elementary_partition
+#print axioms Hypercubic.elementary_partition_zero
+#print axioms Hypercubic.elementary_series
+#print axioms Hypercubic.Words.adjacent_zero
+#print axioms Hypercubic.Words.update_le_one
+#print axioms Hypercubic.Words.paths_one_le
+#print axioms Hypercubic.Words.paths_mark_pos
+#print axioms Hypercubic.Words.series_mark
+#print axioms Hypercubic.Words.num_zero
+#print axioms Hypercubic.Words.sum_flip
+#print axioms Hypercubic.Words.num_step
+#print axioms Hypercubic.Words.series_zero
+#print axioms Hypercubic.Words.series_diff
+#print axioms Hypercubic.Words.series_step
+#print axioms Hypercubic.Words.dslope_series
+#print axioms Hypercubic.Words.coeff_series
+#print axioms Hypercubic.Words.moment_paths
+#print axioms Hypercubic.Locality.flip_same
+#print equations Hypercubic.Words.paths
+#print equations Hypercubic.Words.population
+#print axioms Hypercubic.Words.paths._f
+#print axioms Hypercubic.Words.paths.eq_1
+#print axioms Hypercubic.Words.paths.eq_2
+#print axioms Hypercubic.Words.population.eq_1
+#print axioms Hypercubic.Words.population.eq_2
+LEAN
+awk -v expected="$(grep -c '^#print axioms ' "$0")" '
+  /depends on axioms:/ {
+    count++
+    if ($0 !~ /depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$/) bad++
+  }
+  /does not depend on any axioms/ { count++ }
+  END {
+    if (bad || !expected || count != expected) exit 1
+    print "Axiom audit passed for " count " declarations."
+  }
+' "$audit"
+
+# Replay all project modules in the Lean kernel.
+LEAN_NUM_THREADS=2 lake env leanchecker -v Hypercubic
